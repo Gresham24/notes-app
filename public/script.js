@@ -111,11 +111,28 @@ function renderNotes(notesArray) {
         return;
     }
 
-    notesContainer.innerHTML = notesArray.map(note => `
+    notesContainer.innerHTML = notesArray.map(note => {
+        const isLongText = note.note_text.length > 200;
+        const truncatedText = isLongText ? note.note_text.substring(0, 200) + '...' : note.note_text;
+        
+        return `
         <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 hover:shadow-lg transition-all duration-200 transform hover:-translate-y-1 group">
             <div class="mb-4">
                 <h3 class="text-lg font-semibold text-gray-800 mb-2 line-clamp-2">${escapeHtml(note.note_title)}</h3>
-                <p class="text-gray-600 text-sm line-clamp-4 leading-relaxed">${escapeHtml(note.note_text)}</p>
+                <div class="text-gray-600 text-sm leading-relaxed">
+                    <p id="note-text-${note.id}" class="note-text">${escapeHtml(truncatedText)}</p>
+                    ${isLongText ? `
+                        <p id="note-text-full-${note.id}" class="note-text-full hidden">${escapeHtml(note.note_text)}</p>
+                        <button onclick="toggleNoteExpansion(${note.id})" 
+                                class="text-primary-600 hover:text-primary-700 font-medium mt-2 flex items-center transition-colors duration-200"
+                                style="font-size: 12px; line-height: 1;">
+                            <span id="toggle-text-${note.id}">Show more</span>
+                            <svg id="toggle-icon-${note.id}" class="transition-transform duration-200" style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                    ` : ''}
+                </div>
             </div>
             <div class="flex gap-2 pt-4 border-t border-gray-100">
                 <button onclick="editNote(${note.id})" 
@@ -134,7 +151,8 @@ function renderNotes(notesArray) {
                 </button>
             </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 function escapeHtml(text) {
@@ -194,6 +212,27 @@ async function deleteNoteById(id) {
         loadNotes();
     } catch (error) {
         showMessage('Failed to delete note', 'error');
+    }
+}
+
+function toggleNoteExpansion(id) {
+    const truncatedElement = document.getElementById(`note-text-${id}`);
+    const fullElement = document.getElementById(`note-text-full-${id}`);
+    const toggleText = document.getElementById(`toggle-text-${id}`);
+    const toggleIcon = document.getElementById(`toggle-icon-${id}`);
+    
+    if (truncatedElement.classList.contains('hidden')) {
+        // Currently showing full, switch to truncated
+        truncatedElement.classList.remove('hidden');
+        fullElement.classList.add('hidden');
+        toggleText.textContent = 'Show more';
+        toggleIcon.style.transform = 'rotate(0deg)';
+    } else {
+        // Currently showing truncated, switch to full
+        truncatedElement.classList.add('hidden');
+        fullElement.classList.remove('hidden');
+        toggleText.textContent = 'Show less';
+        toggleIcon.style.transform = 'rotate(180deg)';
     }
 }
 
