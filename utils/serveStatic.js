@@ -1,0 +1,47 @@
+import path from "node:path";
+import fs from "node:fs/promises";
+
+export async function serveStatic(req, res, baseDir) {
+    let filePath;
+
+    // Determine the file path based on the request URL
+    if (req.url === "/" || req.url === "/index.html") {
+        filePath = path.join(baseDir, "public", "index.html");
+    } else if (req.url === "/styles.css") {
+        filePath = path.join(baseDir, "public", "styles.css");
+    } else if (req.url === "/script.js") {
+        filePath = path.join(baseDir, "public", "script.js");
+    } else {
+        // For any other route, serve index.html (for SPA routing)
+        filePath = path.join(baseDir, "public", "index.html");
+    }
+
+    try {
+        const content = await fs.readFile(filePath);
+
+        // Set appropriate Content-Type based on file extension
+        const ext = path.extname(filePath);
+        let contentType = "text/html";
+
+        switch (ext) {
+            case ".css":
+                contentType = "text/css";
+                break;
+            case ".js":
+                contentType = "application/javascript";
+                break;
+            case ".html":
+                contentType = "text/html";
+                break;
+        }
+
+        res.statusCode = 200;
+        res.setHeader("Content-Type", contentType);
+        res.end(content);
+    } catch (err) {
+        console.log("Error serving static file:", err);
+        res.statusCode = 404;
+        res.setHeader("Content-Type", "text/html");
+        res.end("<h1>404 - File Not Found</h1>");
+    }
+}
