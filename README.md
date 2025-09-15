@@ -1,70 +1,128 @@
-# Notes API - Practice Project
+# 📝 Notes App
 
-A simple Node.js HTTP server for managing notes. This project uses pure Node.js without external frameworks.
+A full-stack notes application built with Node.js, Supabase, and vanilla JavaScript. Create, edit, delete, and search through your notes with a beautiful, responsive interface.
 
-## TODO List
 
-### 1. Data Management
-- [ ] Create functions for CRUD operations in `data.js`:
-  - [ ] `addNote(note)` - Add new note
-  - [ ] `updateNote(id, updates)` - Update existing note
-  - [ ] `deleteNote(id)` - Delete note
-  - [ ] `getNoteById(id)` - Get specific note
-- [ ] Add input validation
-- [ ] Add proper error handling
+## 🚀 Tech Stack
 
-### 2. Server Improvements
-- [ ] Add input validation middleware
-- [ ] Improve error handling and status codes
-- [ ] Add logging for debugging
+- **Backend**: Node.js with native HTTP module
+- **Database**: Supabase (PostgreSQL)
+- **Frontend**: Vanilla HTML, CSS, JavaScript
+- **Styling**: Tailwind CSS
+- **Deployment**: Netlify, or any Node.js hosting
 
-### 3. Testing & Validation
-- [ ] Test all endpoints with Postman or curl
-- [ ] Validate error responses
-- [ ] Test edge cases (invalid IDs, missing data, etc.)
+## 🛠️ API Endpoints
 
-## Current Data Structure
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/notes` | Get all notes |
+| `GET` | `/api/notes/search?q=query` | Search notes by title or content |
+| `GET` | `/api/notes/:id` | Get a specific note by ID |
+| `POST` | `/api/notes` | Create a new note |
+| `PUT` | `/api/notes/:id` | Update an existing note |
+| `DELETE` | `/api/notes/:id` | Delete a note |
 
-```javascript
-{
-  id: 1693000000001,
-  note_title: "Buy groceries",
-  note_text: "bananas, oranges, meat, cheese",
-}
+## 📦 Installation & Setup
+
+### Prerequisites
+- Node.js (v14 or higher)
+- Supabase account and project
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/Gresham24/notes-app.git
+cd notes-app
 ```
 
-## API Endpoints
+### 2. Install Dependencies
+```bash
+npm install
+```
 
-- `GET /api/notes` - Get all notes ✅
-- `POST /api/notes` - Create a new note ✅
-- `GET /api/notes/:id` - Get a specific note ✅
-- `PUT /api/notes/:id` - Update a note ✅
-- `DELETE /api/notes/:id` - Delete a note ✅
-
-## Setup
-
-1. Install dependencies:
-   ```bash
-   npm install
+### 3. Configure Supabase
+1. Create a new project at [supabase.com](https://supabase.com)
+2. Create a table named `NotesDB` with the following schema:
+   ```sql
+   CREATE TABLE NotesDB (
+     id SERIAL PRIMARY KEY,
+     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+     note_title TEXT NOT NULL,
+     note_text TEXT NOT NULL
+   );
    ```
+3. Update `lib/supabase.js` with your Supabase URL and API key
 
-2. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-3. Server runs on http://localhost:3000
-
-## File Structure
-
-```
-scrimba-exercise/
-├── index.html          # Main HTML file
-├── styles.css          # CSS styles
-├── script.js           # JavaScript functionality
-├── server.js           # Node.js server
-├── data.js             # Sample data
-├── package.json        # Dependencies
-└── README.md           # Documentation
+### 4. Start the Development Server
+```bash
+npm start
 ```
 
+The application will be available at `http://localhost:3000`
+
+## 📁 Project Structure
+
+```
+notes-app/
+├── lib/
+│   ├── notes.js          # Database operations (CRUD + Search)
+│   └── supabase.js       # Supabase configuration
+├── public/
+│   ├── index.html        # Main application interface
+│   ├── script.js         # Frontend JavaScript logic
+│   └── styles.css        # Application styling
+├── utils/
+│   └── serveStatic.js    # Static file serving utility
+├── server.js             # Node.js HTTP server
+├── package.json          # Dependencies and scripts
+└── README.md            # Project documentation
+```
+
+## 🔍 Search Functionality
+
+The app includes search capabilities:
+
+- **Real-time Search**: Results update as you type (300ms debounce)
+- **Case-insensitive**: Searches work regardless of letter case
+- **Multi-field Search**: Searches both note titles and content
+- **Partial Matching**: Finds notes containing your search terms
+- **Clear Search**: Reset to view all notes
+
+
+## 🚀 Deployment
+
+### Deploy to Vercel
+1. Connect your GitHub repository to Vercel
+2. Set environment variables for Supabase
+3. Deploy automatically on push
+
+
+## 🧪 Testing
+
+Test the API endpoints using Postman or curl:
+
+```bash
+# Get all notes
+curl http://localhost:3000/api/notes
+
+# Search notes
+curl "http://localhost:3000/api/notes/search?q=test"
+
+# Create a note
+curl -X POST http://localhost:3000/api/notes \
+  -H "Content-Type: application/json" \
+  -d '{"note_title":"Test Note","note_text":"This is a test note"}'
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+---

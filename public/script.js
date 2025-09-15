@@ -12,7 +12,17 @@ const messageContainer = document.getElementById('messageContainer');
 
 // Utility functions
 function showMessage(message, type = 'success') {
-    messageContainer.innerHTML = `<div class="${type}">${message}</div>`;
+    const bgColor = type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800';
+    const icon = type === 'success' 
+        ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+        : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>';
+    
+    messageContainer.innerHTML = `
+        <div class="flex items-center gap-3 p-4 rounded-xl border ${bgColor}">
+            ${icon}
+            <span class="font-medium">${message}</span>
+        </div>
+    `;
     setTimeout(() => {
         messageContainer.innerHTML = '';
     }, 3000);
@@ -22,7 +32,7 @@ function clearForm() {
     noteForm.reset();
     editingNoteId = null;
     submitBtn.textContent = 'Add Note';
-    cancelBtn.style.display = 'none';
+    cancelBtn.classList.add('hidden');
 }
 
 // API functions
@@ -87,17 +97,41 @@ async function deleteNote(id) {
 // UI functions
 function renderNotes(notesArray) {
     if (notesArray.length === 0) {
-        notesContainer.innerHTML = '<div class="loading">No notes yet. Create your first note above!</div>';
+        notesContainer.innerHTML = `
+            <div class="col-span-full flex items-center justify-center py-12 text-gray-500">
+                <div class="text-center">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <p class="text-xl font-medium text-gray-400 mb-2">No notes yet</p>
+                    <p class="text-gray-400">Create your first note above!</p>
+                </div>
+            </div>
+        `;
         return;
     }
 
     notesContainer.innerHTML = notesArray.map(note => `
-        <div class="note-card">
-            <div class="note-title">${escapeHtml(note.note_title)}</div>
-            <div class="note-text">${escapeHtml(note.note_text)}</div>
-            <div class="note-actions">
-                <button class="btn btn-small btn-secondary" onclick="editNote(${note.id})">Edit</button>
-                <button class="btn btn-small btn-danger" onclick="confirmDelete(${note.id})">Delete</button>
+        <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 hover:shadow-lg transition-all duration-200 transform hover:-translate-y-1 group">
+            <div class="mb-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2 line-clamp-2">${escapeHtml(note.note_title)}</h3>
+                <p class="text-gray-600 text-sm line-clamp-4 leading-relaxed">${escapeHtml(note.note_text)}</p>
+            </div>
+            <div class="flex gap-2 pt-4 border-t border-gray-100">
+                <button onclick="editNote(${note.id})" 
+                        class="flex-1 bg-primary-50 hover:bg-primary-100 text-primary-600 font-medium py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    Edit
+                </button>
+                <button onclick="confirmDelete(${note.id})" 
+                        class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 font-medium py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Delete
+                </button>
             </div>
         </div>
     `).join('');
@@ -115,7 +149,17 @@ async function loadNotes() {
         renderNotes(notes);
     } catch (error) {
         showMessage('Failed to load notes. Make sure the server is running.', 'error');
-        notesContainer.innerHTML = '<div class="loading">Error loading notes</div>';
+        notesContainer.innerHTML = `
+            <div class="col-span-full flex items-center justify-center py-12 text-red-500">
+                <div class="text-center">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                    <p class="text-xl font-medium mb-2">Error loading notes</p>
+                    <p class="text-red-400">Please check your connection</p>
+                </div>
+            </div>
+        `;
     }
 }
 
@@ -126,8 +170,14 @@ function editNote(id) {
         noteText.value = note.note_text;
         editingNoteId = id;
         submitBtn.textContent = 'Update Note';
-        cancelBtn.style.display = 'inline-block';
+        cancelBtn.classList.remove('hidden');
         noteTitle.focus();
+        
+        // Scroll to form
+        document.querySelector('.bg-white.rounded-2xl.shadow-lg.p-6').scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
     }
 }
 

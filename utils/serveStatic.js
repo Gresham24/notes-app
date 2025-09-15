@@ -11,6 +11,9 @@ export async function serveStatic(req, res, baseDir) {
         filePath = path.join(baseDir, "public", "styles.css");
     } else if (req.url === "/script.js") {
         filePath = path.join(baseDir, "public", "script.js");
+    } else if (req.url.startsWith("/assets/")) {
+        // Handle assets folder
+        filePath = path.join(baseDir, "public", req.url);
     } else {
         // For any other route, serve index.html (for SPA routing)
         filePath = path.join(baseDir, "public", "index.html");
@@ -32,6 +35,22 @@ export async function serveStatic(req, res, baseDir) {
                 break;
             case ".html":
                 contentType = "text/html";
+                break;
+            case ".png":
+                contentType = "image/png";
+                break;
+            case ".jpg":
+            case ".jpeg":
+                contentType = "image/jpeg";
+                break;
+            case ".gif":
+                contentType = "image/gif";
+                break;
+            case ".svg":
+                contentType = "image/svg+xml";
+                break;
+            case ".ico":
+                contentType = "image/x-icon";
                 break;
         }
 
