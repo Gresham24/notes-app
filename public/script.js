@@ -1,5 +1,7 @@
 const API_BASE = 'http://localhost:3000/api/notes';
 let editingNoteId = null;
+let notes = [];
+let isSearchActive = false;
 
 // DOM elements
 const noteForm = document.getElementById('noteForm');
@@ -9,6 +11,8 @@ const submitBtn = document.getElementById('submitBtn');
 const cancelBtn = document.getElementById('cancelBtn');
 const notesContainer = document.getElementById('notesContainer');
 const messageContainer = document.getElementById('messageContainer');
+const searchForm = document.getElementById('searchNotesForm');
+const searchInput = document.getElementById('searchInput');
 
 // Utility functions
 function showMessage(message, type = 'success') {
@@ -94,17 +98,33 @@ async function deleteNote(id) {
     }
 }
 
+async function searchNotes(query) {
+    try {
+        const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
+        if (!response.ok) throw new Error('Failed to search notes');
+        return await response.json();
+    } catch (error) {
+        console.error('Error searching notes:', error);
+        throw error;
+    }
+}
+
 // UI functions
 function renderNotes(notesArray) {
     if (notesArray.length === 0) {
+        const emptyMessage = isSearchActive 
+            ? { title: 'No matching notes', subtitle: 'Try a different search term' }
+            : { title: 'No notes yet', subtitle: 'Create your first note above!' };
+            
         notesContainer.innerHTML = `
             <div class="col-span-full flex items-center justify-center py-12 text-gray-500">
                 <div class="text-center">
                     <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
-                    <p class="text-xl font-medium text-gray-400 mb-2">No notes yet</p>
-                    <p class="text-gray-400">Create your first note above!</p>
+                    <p class="text-xl font-medium text-gray-400 mb-2">${emptyMessage.title}</p>
+                    <p class="text-gray-400">${emptyMessage.subtitle}</p>
+                    ${isSearchActive ? '<button onclick="clearSearch()" class="mt-4 text-primary-600 hover:text-primary-700 font-medium">Clear search</button>' : ''}
                 </div>
             </div>
         `;
@@ -236,6 +256,30 @@ function toggleNoteExpansion(id) {
     }
 }
 
+async function performSearch(query) {
+    if (!query.trim()) {
+        clearSearch();
+        return;
+    }
+    
+    try {
+        isSearchActive = true;
+        const searchResults = await searchNotes(query.trim());
+        renderNotes(searchResults);
+        showMessage(`Found ${searchResults.length} notes matching "${query}"`);
+    } catch (error) {
+        showMessage('Failed to search notes', 'error');
+        console.error('Search error:', error);
+    }
+}
+
+function clearSearch() {
+    isSearchActive = false;
+    searchInput.value = '';
+    renderNotes(notes);
+    showMessage('Search cleared. Showing all notes.');
+}
+
 // Event listeners
 noteForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -261,6 +305,21 @@ noteForm.addEventListener('submit', async (e) => {
 });
 
 cancelBtn.addEventListener('click', clearForm);
+
+// Search form event listener
+searchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const query = searchInput.value.trim();
+    performSearch(query);
+});
+
+// Real-time search as user types
+searchInput.addEventListener('input', (e) => {
+    const query = e.target.value.trim();
+    if (query === '') {
+        clearSearch();
+    }
+});
 
 // Initialize the app
 document.addEventListener('DOMContentLoaded', () => {
