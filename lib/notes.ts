@@ -1,6 +1,7 @@
-import supabase from './supabase.js';
+import supabase from './supabase';
+import type { Note } from './supabase';
 
-export async function listNotes() {
+export async function listNotes():Promise<Note[]> {
   const { data, error } = await supabase
     .from('NotesDB')
     .select('id, created_at, note_title, note_text')
@@ -9,29 +10,31 @@ export async function listNotes() {
   return data;
 }
 
-export async function createNote({ id, note_title, note_text }) {
-  const payload = { note_title, note_text };
+
+export async function createNote(noteData: Omit<Note, 'id' | 'created_at'>): Promise<Note> {
+  const payload = { note_title: noteData.note_title, note_text: noteData.note_text };
   const { data, error } = await supabase.from('NotesDB').insert([payload]).select().single();
   if (error) throw error;
   return data;
 }
 
-export async function updateNote(id, patch) {
+export async function updateNote(id: number, patch: Partial<Omit<Note, 'id' | 
+  'created_at'>>): Promise<Note> {
   const { data, error } = await supabase
     .from('NotesDB')
-    .update({ note_title: patch.note_title, note_text: patch.note_text })
+    .update(patch)
     .eq('id', id).select().single();
   if (error) throw error;
   return data;
 }
 
-export async function deleteNote(id) {
+export async function deleteNote(id: number): Promise<{ ok: boolean }> {
   const { error } = await supabase.from('NotesDB').delete().eq('id', id);
   if (error) throw error;
   return { ok: true };
 }
 
-export async function searchNotes(query) {
+export async function searchNotes(query: string): Promise<Note[]> {
   console.log('Searching for query:', query);
   const { data, error } = await supabase
     .from('NotesDB')
