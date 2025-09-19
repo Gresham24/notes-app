@@ -81,7 +81,11 @@ async function fetchNotes(): Promise<Note[]> {
     }
 }
 
-async function createNote(noteData: Note): Promise<Note> {
+//********  CONTINUE CONVERSTIONS HERE *********//
+
+async function createNote(
+    noteData: Omit<Note, "id" | "created_at">
+): Promise<Note> {
     try {
         const response: Response = await fetch(API_BASE, {
             method: "POST",
@@ -98,9 +102,12 @@ async function createNote(noteData: Note): Promise<Note> {
     }
 }
 
-async function updateNote(id, noteData) {
+async function updateNote(
+    id: number,
+    noteData: Partial<Omit<Note, "id" | "created_at">>
+): Promise<Note> {
     try {
-        const response = await fetch(`${API_BASE}/${id}`, {
+        const response: Response = await fetch(`${API_BASE}/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -117,7 +124,7 @@ async function updateNote(id, noteData) {
 
 async function deleteNote(id: number): Promise<boolean> {
     try {
-        const response = await fetch(`${API_BASE}/${id}`, {
+        const response: Response = await fetch(`${API_BASE}/${id}`, {
             method: "DELETE",
         });
         if (!response.ok) throw new Error("Failed to delete note");
@@ -153,36 +160,38 @@ function renderNotes(notesArray: Note[]): void {
                   title: "No notes yet",
                   subtitle: "Create your first note above!",
               };
-
-        notesContainer.innerHTML = `
-            <div class="col-span-full flex items-center justify-center py-12 text-gray-500">
-                <div class="text-center">
-                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    <p class="text-xl font-medium text-gray-400 mb-2">${
-                        emptyMessage.title
-                    }</p>
-                    <p class="text-gray-400">${emptyMessage.subtitle}</p>
-                    ${
-                        isSearchActive
-                            ? '<button onclick="clearSearch()" class="mt-4 text-primary-600 hover:text-primary-700 font-medium">Clear search</button>'
-                            : ""
-                    }
-                </div>
-            </div>
-        `;
+        if (notesContainer) {
+            notesContainer.innerHTML = `
+      <div class="col-span-full flex items-center justify-center py-12 text-gray-500">
+          <div class="text-center">
+              <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+              <p class="text-xl font-medium text-gray-400 mb-2">${
+                  emptyMessage.title
+              }</p>
+              <p class="text-gray-400">${emptyMessage.subtitle}</p>
+              ${
+                  isSearchActive
+                      ? '<button onclick="clearSearch()" class="mt-4 text-primary-600 hover:text-primary-700 font-medium">Clear search</button>'
+                      : ""
+              }
+          </div>
+      </div>
+  `;
+        }
         return;
     }
 
-    notesContainer.innerHTML = notesArray
-        .map((note) => {
-            const isLongText = note.note_text.length > 200;
-            const truncatedText = isLongText
-                ? note.note_text.substring(0, 200) + "..."
-                : note.note_text;
+    if (notesContainer) {
+        notesContainer.innerHTML = notesArray
+            .map((note: Note) => {
+                const isLongText = note.note_text.length > 200;
+                const truncatedText = isLongText
+                    ? note.note_text.substring(0, 200) + "..."
+                    : note.note_text;
 
-            return `
+                return `
         <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 hover:shadow-lg transition-all duration-200 transform hover:-translate-y-1 group">
             <div class="mb-4">
                 <h3 class="text-lg font-semibold text-gray-800 mb-2 line-clamp-2">${escapeHtml(
@@ -190,8 +199,8 @@ function renderNotes(notesArray: Note[]): void {
                 )}</h3>
                 <div class="text-gray-600 text-sm leading-relaxed">
                     <p id="note-text-${note.id}" class="note-text">${escapeHtml(
-                truncatedText
-            )}</p>
+                    truncatedText
+                )}</p>
                     ${
                         isLongText
                             ? `
@@ -233,17 +242,18 @@ function renderNotes(notesArray: Note[]): void {
             </div>
         </div>
         `;
-        })
-        .join("");
+            })
+            .join("");
+    }
 }
 
-function escapeHtml(text) {
-    const div = document.createElement("div");
+function escapeHtml(text: string): string {
+    const div: HTMLDivElement = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
 }
 
-async function loadNotes() {
+async function loadNotes(): Promise<void> {
     try {
         notes = await fetchNotes();
         renderNotes(notes);
@@ -252,7 +262,8 @@ async function loadNotes() {
             "Failed to load notes. Make sure the server is running.",
             "error"
         );
-        notesContainer.innerHTML = `
+        if (notesContainer) {
+            notesContainer.innerHTML = `
             <div class="col-span-full flex items-center justify-center py-12 text-red-500">
                 <div class="text-center">
                     <svg class="w-16 h-16 mx-auto mb-4 text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -263,36 +274,49 @@ async function loadNotes() {
                 </div>
             </div>
         `;
+        }
     }
 }
 
-function editNote(id) {
-    const note = notes.find((n) => n.id === id);
+function editNote(id: number): void {
+    const note = notes.find((n: Note) => n.id === id);
     if (note) {
-        noteTitle.value = note.note_title;
-        noteText.value = note.note_text;
+        if (noteTitle) {
+            noteTitle.value = note.note_title;
+        }
+        if (noteText) {
+            noteText.value = note.note_text;
+        }
         editingNoteId = id;
-        submitBtn.textContent = "Update Note";
-        cancelBtn.classList.remove("hidden");
-        noteTitle.focus();
+        if (submitBtn) {
+            submitBtn.textContent = "Update Note";
+        }
+        if (cancelBtn) {
+            cancelBtn.classList.remove("hidden");
+        }
+        if (noteTitle) {
+            noteTitle.focus();
+        }
 
         // Scroll to form
-        document
-            .querySelector(".bg-white.rounded-2xl.shadow-lg.p-6")
-            .scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-            });
+        if (document.querySelector(".bg-white.rounded-2xl.shadow-lg.p-6")) {
+            document
+                .querySelector(".bg-white.rounded-2xl.shadow-lg.p-6")
+                ?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                });
+        }
     }
 }
 
-function confirmDelete(id) {
+function confirmDelete(id: number): void {
     if (confirm("Are you sure you want to delete this note?")) {
         deleteNoteById(id);
     }
 }
 
-async function deleteNoteById(id) {
+async function deleteNoteById(id: number): Promise<void> {
     try {
         await deleteNote(id);
         showMessage("Note deleted successfully!");
@@ -302,28 +326,44 @@ async function deleteNoteById(id) {
     }
 }
 
-function toggleNoteExpansion(id) {
-    const truncatedElement = document.getElementById(`note-text-${id}`);
-    const fullElement = document.getElementById(`note-text-full-${id}`);
-    const toggleText = document.getElementById(`toggle-text-${id}`);
-    const toggleIcon = document.getElementById(`toggle-icon-${id}`);
+function toggleNoteExpansion(id: number): void {
+    const truncatedElement = document.getElementById(
+        `note-text-${id}`
+    ) as HTMLParagraphElement | null;
+    const fullElement = document.getElementById(
+        `note-text-full-${id}`
+    ) as HTMLParagraphElement | null;
+    const toggleText = document.getElementById(
+        `toggle-text-${id}`
+    ) as HTMLSpanElement | null;
+    const toggleIcon = document.getElementById(
+        `toggle-icon-${id}`
+    ) as HTMLElement | null;
 
-    if (truncatedElement.classList.contains("hidden")) {
+    if (truncatedElement?.classList.contains("hidden")) {
         // Currently showing full, switch to truncated
-        truncatedElement.classList.remove("hidden");
-        fullElement.classList.add("hidden");
-        toggleText.textContent = "Show more";
-        toggleIcon.style.transform = "rotate(0deg)";
+        truncatedElement?.classList.remove("hidden");
+        fullElement?.classList.add("hidden");
+        if (toggleText) {
+            toggleText.textContent = "Show more";
+        }
+        if (toggleIcon) {
+            toggleIcon.style.transform = "rotate(0deg)";
+        }
     } else {
         // Currently showing truncated, switch to full
-        truncatedElement.classList.add("hidden");
-        fullElement.classList.remove("hidden");
-        toggleText.textContent = "Show less";
-        toggleIcon.style.transform = "rotate(180deg)";
+        truncatedElement?.classList.add("hidden");
+        fullElement?.classList.remove("hidden");
+        if (toggleText) {
+            toggleText.textContent = "Show less";
+        }
+        if (toggleIcon) {
+            toggleIcon.style.transform = "rotate(180deg)";
+        }
     }
 }
 
-async function performSearch(query) {
+async function performSearch(query: string): Promise<void> {
     if (!query.trim()) {
         clearSearch();
         return;
@@ -340,20 +380,22 @@ async function performSearch(query) {
     }
 }
 
-function clearSearch() {
+function clearSearch(): void {
     isSearchActive = false;
-    searchInput.value = "";
+    if (searchInput) {
+        searchInput.value = "";
+    }
     renderNotes(notes);
     showMessage("Search cleared. Showing all notes.");
 }
 
 // Event listeners
-noteForm.addEventListener("submit", async (e) => {
+noteForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const noteData = {
-        note_title: noteTitle.value.trim(),
-        note_text: noteText.value.trim(),
+        note_title: noteTitle?.value.trim(),
+        note_text: noteText?.value.trim(),
     };
 
     try {
@@ -361,7 +403,7 @@ noteForm.addEventListener("submit", async (e) => {
             await updateNote(editingNoteId, noteData);
             showMessage("Note updated successfully!");
         } else {
-            await createNote(noteData);
+            await createNote(noteData as Omit<Note, "id" | "created_at">);
             showMessage("Note created successfully!");
         }
         clearForm();
@@ -371,18 +413,18 @@ noteForm.addEventListener("submit", async (e) => {
     }
 });
 
-cancelBtn.addEventListener("click", clearForm);
+cancelBtn?.addEventListener("click", clearForm);
 
 // Search form event listener
-searchForm.addEventListener("submit", (e) => {
+searchForm?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const query = searchInput.value.trim();
+    const query: string = searchInput?.value.trim() || "";
     performSearch(query);
 });
 
 // Real-time search as user types
-searchInput.addEventListener("input", (e) => {
-    const query = e.target.value.trim();
+searchInput?.addEventListener("input", (e) => {
+    const query: string = (e.target as HTMLInputElement).value.trim();
     if (query === "") {
         clearSearch();
     }
