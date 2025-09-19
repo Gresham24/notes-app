@@ -1,10 +1,13 @@
 import http from "http";
 import { serveStatic } from "./utils/serveStatic.js";
 import { listNotes, createNote, updateNote, deleteNote, searchNotes } from "./lib/notes.ts";
+import { fileURLToPath } from "url";
+import path from "node:path";
 
 const PORT = 3000;
 
-const __dirname = import.meta.dirname;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Create HTTP server
 const server = http.createServer(async (req, res) => {
@@ -124,8 +127,8 @@ const server = http.createServer(async (req, res) => {
 
 			return;
 		} else if (req.url.startsWith("/api/notes/") && req.method === "PUT") {
-		
-    
+			
+			
       // PUT - update an existing note
 			const id = req.url.split("/").pop();
 
@@ -187,7 +190,7 @@ const server = http.createServer(async (req, res) => {
 			req.method === "DELETE"
 		) {
 
-      
+			
 			// DELETE a note by ID
 			const id = req.url.split("/").pop();
 
@@ -205,7 +208,8 @@ const server = http.createServer(async (req, res) => {
 					JSON.stringify({ error: "Failed to delete note" })
 				);
 			}
-		} else {
+		}
+		else {
 			// 404 handler for API routes
 			res.writeHead(404);
 			res.end(

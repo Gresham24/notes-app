@@ -1,6 +1,11 @@
-import type { Note } from "../lib/supabase";
+interface Note {
+  id: number;
+  created_at: string;
+  note_title: string;
+  note_text: string;
+}
 
-const API_BASE = "http://localhost:3000/api/notes";
+const API_BASE = `${window.location.origin}/api/notes`;
 let editingNoteId: number | null = null;
 let notes: Note[] = [];
 let isSearchActive: boolean = false;
@@ -161,7 +166,7 @@ function renderNotes(notesArray: Note[]): void {
                   subtitle: "Create your first note above!",
               };
         if (notesContainer) {
-            notesContainer.innerHTML = `
+            notesContainer.innerHTML = notesArray.length === 0 ? `
       <div class="col-span-full flex items-center justify-center py-12 text-gray-500">
           <div class="text-center">
               <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -178,7 +183,7 @@ function renderNotes(notesArray: Note[]): void {
               }
           </div>
       </div>
-  `;
+  ` : notesContainer.innerHTML;
         }
         return;
     }
@@ -228,7 +233,7 @@ function renderNotes(notesArray: Note[]): void {
                 <button onclick="editNote(${note.id})" 
                         class="flex-1 bg-primary-50 hover:bg-primary-100 text-primary-600 font-medium py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 01-2 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
                     Edit
                 </button>
@@ -434,3 +439,9 @@ searchInput?.addEventListener("input", (e) => {
 document.addEventListener("DOMContentLoaded", () => {
     loadNotes();
 });
+
+// Expose only functions used by inline handlers
+;(window as any).editNote = editNote;
+;(window as any).confirmDelete = confirmDelete;
+;(window as any).toggleNoteExpansion = toggleNoteExpansion;
+;(window as any).clearSearch = clearSearch;

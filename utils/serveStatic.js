@@ -10,7 +10,15 @@ export async function serveStatic(req, res, baseDir) {
     } else if (req.url === "/styles.css") {
         filePath = path.join(baseDir, "public", "styles.css");
     } else if (req.url === "/script.js") {
-        filePath = path.join(baseDir, "public", "script.js");
+        // Prefer compiled client JS from dist if available
+        const distScript = path.join(baseDir, "dist", "public", "script.js");
+        const publicScript = path.join(baseDir, "public", "script.js");
+        try {
+            await fs.access(distScript);
+            filePath = distScript;
+        } catch {
+            filePath = publicScript;
+        }
     } else if (req.url.startsWith("/assets/")) {
         // Handle assets folder
         filePath = path.join(baseDir, "public", req.url);

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js",
+    "dev": "nodemon --exec tsx server.js",
+    "dev:client": "tsc --watch --project tsconfig.json",
     "build-css": "tailwindcss -i ./public/input.css -o ./public/styles.css --watch",
     "build": "tsc",
     "build:watch": "tsc --watch",
@@ -28,6 +29,7 @@
     "@types/node": "^24.5.1",
     "nodemon": "^3.0.1",
     "tailwindcss": "^4.1.13",
+    "tsx": "^4.20.5",
     "typescript": "^5.9.2"
   }
 }
