@@ -1,4 +1,4 @@
-import supabase from './supabase';
+import supabase from './supabase.js';
 export async function listNotes() {
     const { data, error } = await supabase
         .from('NotesDB')

@@ -1,3 +1,4 @@
+// Define Note interface for frontend use
 interface Note {
   id: number;
   created_at: string;
@@ -166,7 +167,7 @@ function renderNotes(notesArray: Note[]): void {
                   subtitle: "Create your first note above!",
               };
         if (notesContainer) {
-            notesContainer.innerHTML = notesArray.length === 0 ? `
+            notesContainer.innerHTML = `
       <div class="col-span-full flex items-center justify-center py-12 text-gray-500">
           <div class="text-center">
               <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -183,7 +184,7 @@ function renderNotes(notesArray: Note[]): void {
               }
           </div>
       </div>
-  ` : notesContainer.innerHTML;
+  `;
         }
         return;
     }

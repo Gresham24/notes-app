@@ -132,7 +132,7 @@ function renderNotes(notesArray) {
                 subtitle: "Create your first note above!",
             };
         if (notesContainer) {
-            notesContainer.innerHTML = notesArray.length === 0 ? `
+            notesContainer.innerHTML = `
       <div class="col-span-full flex items-center justify-center py-12 text-gray-500">
           <div class="text-center">
               <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -145,7 +145,7 @@ function renderNotes(notesArray) {
                 : ""}
           </div>
       </div>
-  ` : notesContainer.innerHTML;
+  `;
         }
         return;
     }
@@ -308,7 +308,6 @@ async function performSearch(query) {
         isSearchActive = true;
         const searchResults = await searchNotes(query.trim());
         renderNotes(searchResults);
-        showMessage(`Found ${searchResults.length} notes matching "${query}"`);
     }
     catch (error) {
         showMessage("Failed to search notes", "error");
@@ -321,7 +320,6 @@ function clearSearch() {
         searchInput.value = "";
     }
     renderNotes(notes);
-    showMessage("Search cleared. Showing all notes.");
 }
 // Event listeners
 noteForm?.addEventListener("submit", async (e) => {

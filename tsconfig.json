@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "ESNext",
+    "module": "ES2022",
     "moduleResolution": "Node",
     "allowJs": true,
     "checkJs": false,
@@ -17,8 +17,8 @@
     "sourceMap": true
   },
   "include": [
-    "**/*.ts",
-    "**/*.js"
+    "lib/**/*.ts",
+    "public/**/*.ts"
   ],
   "exclude": [
     "node_modules",

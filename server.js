@@ -1,6 +1,6 @@
 import http from "http";
 import { serveStatic } from "./utils/serveStatic.js";
-import { listNotes, createNote, updateNote, deleteNote, searchNotes } from "./lib/notes.ts";
+import { listNotes, createNote, updateNote, deleteNote, searchNotes } from "./dist/lib/notes.js";
 import { fileURLToPath } from "url";
 import path from "node:path";
 

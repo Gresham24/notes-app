@@ -1,5 +1,5 @@
-import supabase from './supabase';
-import type { Note } from './supabase';
+import supabase from './supabase.js';
+import type { Note } from './supabase.js';
 
 export async function listNotes():Promise<Note[]> {
   const { data, error } = await supabase
